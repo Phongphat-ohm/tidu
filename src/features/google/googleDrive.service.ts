@@ -1,7 +1,7 @@
 import { google } from "googleapis";
 import type { drive_v3 } from "googleapis";
 import type { Readable } from "node:stream";
-import { env } from "../../config/env.ts";
+import { env } from "../../config/env.js";
 
 export const GOOGLE_DRIVE_SCOPES = [
     "https://www.googleapis.com/auth/drive",

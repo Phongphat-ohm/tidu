@@ -1,10 +1,10 @@
 import * as line from "@line/bot-sdk";
 import express from "express";
 import type { Request, Response } from "express";
-import { env } from "../../config/env.ts";
-import { buildPhotoReminderFlex } from "./line.flex.ts";
-import { handleLineEvent } from "./line.handlers.ts";
-import { lineClient, lineMiddlewareConfig } from "./line.client.ts";
+import { env } from "../../config/env.js";
+import { buildPhotoReminderFlex } from "./line.flex.js";
+import { handleLineEvent } from "./line.handlers.js";
+import { lineClient, lineMiddlewareConfig } from "./line.client.js";
 
 const router = express.Router();
 

@@ -2,7 +2,7 @@ import express from "express";
 import {
     createGoogleOAuthClient,
     getGoogleAuthUrl,
-} from "./googleDrive.service.ts";
+} from "./googleDrive.service.js";
 
 const router = express.Router();
 

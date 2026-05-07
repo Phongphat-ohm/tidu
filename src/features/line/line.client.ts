@@ -1,5 +1,5 @@
 import * as line from "@line/bot-sdk";
-import { env } from "../../config/env.ts";
+import { env } from "../../config/env.js";
 
 export const lineMiddlewareConfig: line.MiddlewareConfig = {
     channelSecret: env.line.channelSecret,

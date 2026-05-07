@@ -1,7 +1,7 @@
 import type * as line from "@line/bot-sdk";
-import { optionalEnv } from "../../config/env.ts";
-import type { UploadedDriveFile } from "../google/googleDrive.service.ts";
-import type { LineUserProfile } from "./line.profiles.ts";
+import { optionalEnv } from "../../config/env.js";
+import type { UploadedDriveFile } from "../google/googleDrive.service.js";
+import type { LineUserProfile } from "./line.profiles.js";
 
 type BuildImageUploadedFlexInput = {
     event: line.webhook.MessageEvent;

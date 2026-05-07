@@ -2,20 +2,20 @@ import * as line from "@line/bot-sdk";
 import {
     countDriveImages,
     uploadImageToDrive,
-} from "../google/googleDrive.service.ts";
+} from "../google/googleDrive.service.js";
 import {
     addImagePlaceholder,
     bufferToStream,
-} from "./imageWatermark.service.ts";
+} from "./imageWatermark.service.js";
 import {
     buildCommandHelpFlex,
     buildGroupWelcomeFlex,
     buildImageCountFlex,
     buildImageUploadedFlex,
     buildLineErrorFlex,
-} from "./line.flex.ts";
-import { lineClient } from "./line.client.ts";
-import { getLineUserProfile } from "./line.profiles.ts";
+} from "./line.flex.js";
+import { lineClient } from "./line.client.js";
+import { getLineUserProfile } from "./line.profiles.js";
 
 const COMMAND_PREFIX = "กุ๊กกุ๊ก";
 const COMMAND_COUNT_IMAGES = `${COMMAND_PREFIX}มีกี่รูป`;

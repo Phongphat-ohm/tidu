@@ -1,5 +1,5 @@
 import type * as line from "@line/bot-sdk";
-import { lineClient } from "./line.client.ts";
+import { lineClient } from "./line.client.js";
 
 export type LineUserProfile = {
     displayName: string;

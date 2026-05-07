@@ -1,4 +1,6 @@
+import { Resvg } from "@resvg/resvg-js";
 import sharp from "sharp";
+import { join } from "node:path";
 import { Readable } from "node:stream";
 
 type AddImagePlaceholderInput = {
@@ -6,6 +8,13 @@ type AddImagePlaceholderInput = {
     senderName: string;
     timestamp: number;
 };
+
+const kanitFontPath = join(
+    process.cwd(),
+    "public",
+    "fonts",
+    "Kanit-Regular.ttf",
+);
 
 export async function addImagePlaceholder({
     imageStream,
@@ -23,39 +32,71 @@ export async function addImagePlaceholder({
     );
 
     const fontSize = Math.max(10, Math.round(Math.min(width, height) * 0.016));
-    const paddingInline = Math.round(fontSize * 0.9);
-    const paddingBlock = Math.round(fontSize * 0.62);
-    const estimatedTextLength = Math.round(label.length * fontSize * 0.5);
-    const overlayHeight = Math.round(
-        Math.min(height - 10, estimatedTextLength + paddingInline * 2),
+    const paddingX = Math.round(fontSize * 0.9);
+    const paddingY = Math.round(fontSize * 0.62);
+    const estimatedTextWidth = Math.round(label.length * fontSize * 0.5);
+    const horizontalOverlayWidth = Math.round(
+        Math.min(height - 10, estimatedTextWidth + paddingX * 2),
     );
-    const overlayWidth = Math.round(fontSize + paddingBlock * 2);
-    const radius = Math.round(overlayWidth / 2);
-    const textX = Math.round(overlayWidth / 2 + fontSize * 0.32);
-    const textY = Math.round(overlayHeight - paddingInline);
-    const overlayTop = Math.round(Math.max(5, height - overlayHeight - 5));
-
-    const overlay = Buffer.from(
-        [
-            `<svg width="${overlayWidth}" height="${overlayHeight}" viewBox="0 0 ${overlayWidth} ${overlayHeight}" xmlns="http://www.w3.org/2000/svg">`,
-            `<rect x="0.5" y="0.5" width="${overlayWidth - 1}" height="${overlayHeight - 1}" rx="${radius}" fill="rgba(15,23,42,0.30)" stroke="rgba(255,255,255,0.20)" stroke-width="1"/>`,
-            `<g transform="translate(${textX}, ${textY}) rotate(-90)">`,
-            `<text x="0.5" y="-0.5" dominant-baseline="middle" font-family="Inter, Arial, Tahoma, sans-serif" font-size="${fontSize}" font-weight="500" fill="rgba(255,255,255,0.80)" letter-spacing="0.35">${escapeXml(label)}</text>`,
-            "</g>",
-            "</svg>",
-        ].join(""),
-    );
+    const horizontalOverlayHeight = Math.round(fontSize + paddingY * 2);
+    const verticalOverlayHeight = horizontalOverlayWidth;
+    const overlayTop = Math.round(Math.max(5, height - verticalOverlayHeight - 5));
+    const overlay = await renderWatermarkOverlayPng({
+        label,
+        width: horizontalOverlayWidth,
+        height: horizontalOverlayHeight,
+        fontSize,
+        paddingX,
+    });
+    const rotatedOverlay = await sharp(overlay)
+        .rotate(-90, { background: { r: 0, g: 0, b: 0, alpha: 0 } })
+        .png()
+        .toBuffer();
 
     return image
         .composite([
             {
-                input: overlay,
+                input: rotatedOverlay,
                 left: 5,
                 top: overlayTop,
             },
         ])
         .jpeg({ quality: 92 })
         .toBuffer();
+}
+
+type RenderWatermarkOverlayPngInput = {
+    label: string;
+    width: number;
+    height: number;
+    fontSize: number;
+    paddingX: number;
+};
+
+async function renderWatermarkOverlayPng({
+    label,
+    width,
+    height,
+    fontSize,
+    paddingX,
+}: RenderWatermarkOverlayPngInput): Promise<Buffer> {
+    const radius = Math.round(height / 2);
+    const textY = Math.round(height / 2);
+    const svg = [
+        `<svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg">`,
+        `<rect x="0.5" y="0.5" width="${width - 1}" height="${height - 1}" rx="${radius}" fill="rgba(15,23,42,0.30)" stroke="rgba(255,255,255,0.20)" stroke-width="1"/>`,
+        `<text x="${paddingX}" y="${textY}" dominant-baseline="middle" font-family="Kanit" font-size="${fontSize}" font-weight="400" fill="rgba(255,255,255,0.82)" letter-spacing="0.35">${escapeXml(label)}</text>`,
+        "</svg>",
+    ].join("");
+    const renderer = new Resvg(svg, {
+        font: {
+            fontFiles: [kanitFontPath],
+            loadSystemFonts: false,
+            defaultFontFamily: "Kanit",
+        },
+    });
+
+    return Buffer.from(renderer.render().asPng());
 }
 
 export function bufferToStream(buffer: Buffer): Readable {
