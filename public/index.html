@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TidU Dashboard</title>
+  <link rel="icon" href="/images/chickwebp/information.webp">
+  <style>
+    @font-face {
+      font-family: KanitLocal;
+      src: url("/fonts/Kanit-Regular.ttf") format("truetype");
+      font-weight: 400;
+    }
+
+    :root {
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --blue: #2563eb;
+      --green: #16a34a;
+      --orange: #fb923c;
+      --panel: #ffffff;
+      --soft-blue: #eff6ff;
+      --soft-green: #f0fdf4;
+      --soft-orange: #fff7ed;
+      --bg: #f8fafc;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: KanitLocal, system-ui, sans-serif;
+    }
+
+    .shell {
+      width: min(1120px, 100%);
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 0 20px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand img {
+      width: 44px;
+      height: 44px;
+      object-fit: contain;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      line-height: 1.15;
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .status-pill {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      border-radius: 999px;
+      padding: 8px 12px;
+      color: var(--muted);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    main {
+      display: grid;
+      gap: 16px;
+      padding-top: 20px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) repeat(2, minmax(160px, 1fr));
+      gap: 16px;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 18px;
+    }
+
+    .hero-stat {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      align-items: center;
+      background: var(--soft-green);
+      border-color: #bbf7d0;
+    }
+
+    .metric-label {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .metric {
+      margin-top: 8px;
+      font-size: 64px;
+      line-height: 0.95;
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    .metric-unit {
+      color: var(--muted);
+      font-size: 14px;
+      margin-top: 8px;
+    }
+
+    .hero-stat img {
+      width: 112px;
+      height: 112px;
+      object-fit: contain;
+    }
+
+    .small-metric {
+      min-height: 136px;
+    }
+
+    .small-metric strong {
+      display: block;
+      margin-top: 14px;
+      font-size: 24px;
+      color: var(--blue);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .section-title {
+      margin: 0 0 14px;
+      font-size: 16px;
+    }
+
+    .rows {
+      display: grid;
+      gap: 10px;
+    }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .row:last-child {
+      border-bottom: 0;
+    }
+
+    .row code {
+      color: var(--ink);
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 12px;
+      text-align: right;
+      overflow-wrap: anywhere;
+    }
+
+    .ok {
+      color: var(--green);
+    }
+
+    .warn {
+      color: #dc2626;
+    }
+
+    .error {
+      background: #fef2f2;
+      border-color: #fecaca;
+      color: #991b1b;
+      display: none;
+    }
+
+    @media (max-width: 760px) {
+      .shell {
+        padding: 18px;
+      }
+
+      .topbar,
+      .hero-stat {
+        align-items: flex-start;
+      }
+
+      .topbar,
+      .stats,
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .stats {
+        display: grid;
+      }
+
+      .hero-stat {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-stat img {
+        width: 88px;
+        height: 88px;
+      }
+
+      .metric {
+        font-size: 56px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <img src="/images/chickwebp/information.webp" alt="TidU app icon">
+        <div>
+          <h1>TidU Dashboard</h1>
+          <p class="subtitle">ภาพรวมระบบบันทึกรูปจาก LINE ไป Google Drive</p>
+        </div>
+      </div>
+      <div class="status-pill" id="updatedAt">กำลังโหลดข้อมูล...</div>
+    </header>
+
+    <main>
+      <section class="stats">
+        <div class="panel hero-stat">
+          <div>
+            <div class="metric-label">จำนวนรูปทั้งหมดใน Google Drive</div>
+            <div class="metric" id="imageCount">-</div>
+            <div class="metric-unit">นับจากไฟล์ประเภท image/* ในโฟลเดอร์ที่ตั้งค่าไว้</div>
+          </div>
+          <img src="/images/chickwebp/check.webp" alt="">
+        </div>
+
+        <div class="panel small-metric">
+          <div class="metric-label">Webhook</div>
+          <strong id="lineStatus">-</strong>
+          <div class="metric-unit">LINE Messaging API</div>
+        </div>
+
+        <div class="panel small-metric">
+          <div class="metric-label">Storage</div>
+          <strong id="driveStatus">-</strong>
+          <div class="metric-unit">Google Drive OAuth</div>
+        </div>
+      </section>
+
+      <section class="panel error" id="errorBox"></section>
+
+      <section class="grid">
+        <div class="panel">
+          <h2 class="section-title">Endpoints</h2>
+          <div class="rows" id="endpointRows"></div>
+        </div>
+
+        <div class="panel">
+          <h2 class="section-title">Configuration</h2>
+          <div class="rows" id="configRows"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const imageCount = document.querySelector("#imageCount");
+    const updatedAt = document.querySelector("#updatedAt");
+    const lineStatus = document.querySelector("#lineStatus");
+    const driveStatus = document.querySelector("#driveStatus");
+    const endpointRows = document.querySelector("#endpointRows");
+    const configRows = document.querySelector("#configRows");
+    const errorBox = document.querySelector("#errorBox");
+
+    function yesNo(value) {
+      return value
+        ? '<span class="ok">พร้อมใช้งาน</span>'
+        : '<span class="warn">ยังไม่ครบ</span>';
+    }
+
+    function row(label, value) {
+      return `<div class="row"><span>${label}</span><code>${value}</code></div>`;
+    }
+
+    async function loadDashboard() {
+      try {
+        const response = await fetch("/dashboard/stats", { cache: "no-store" });
+        const data = await response.json();
+
+        if (!response.ok || !data.ok) {
+          throw new Error(data.error || "โหลดข้อมูลไม่สำเร็จ");
+        }
+
+        imageCount.textContent = data.imageCount === null
+          ? "-"
+          : new Intl.NumberFormat("th-TH").format(data.imageCount);
+        updatedAt.textContent = new Intl.DateTimeFormat("th-TH", {
+          dateStyle: "medium",
+          timeStyle: "short",
+          timeZone: data.timezone || "Asia/Bangkok",
+        }).format(new Date(data.generatedAt));
+        lineStatus.innerHTML = yesNo(data.configured.line);
+        driveStatus.innerHTML = yesNo(data.configured.google && data.configured.driveFolder);
+
+        endpointRows.innerHTML = [
+          row("LINE Webhook", data.endpoints.lineWebhook),
+          row("Google OAuth", data.endpoints.googleAuth),
+          row("Photo reminder", data.endpoints.photoReminder),
+        ].join("");
+
+        configRows.innerHTML = [
+          row("LINE token", yesNo(data.configured.line)),
+          row("Google refresh token", yesNo(data.configured.google)),
+          row("Drive folder", yesNo(data.configured.driveFolder)),
+          row("SERVER_URL", yesNo(data.configured.serverUrl)),
+        ].join("");
+
+        if (data.imageCountError) {
+          errorBox.textContent = `ยังนับรูปไม่ได้: ${data.imageCountError}`;
+          errorBox.style.display = "block";
+        } else {
+          errorBox.style.display = "none";
+        }
+      } catch (err) {
+        imageCount.textContent = "-";
+        updatedAt.textContent = "โหลดไม่สำเร็จ";
+        errorBox.textContent = err instanceof Error ? err.message : "เกิดข้อผิดพลาด";
+        errorBox.style.display = "block";
+      }
+    }
+
+    loadDashboard();
+  </script>
+</body>
+</html>
