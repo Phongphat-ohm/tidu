@@ -21,13 +21,12 @@ export const env = {
             requiredEnv("CHANEL_ACCESS_TOKEN"),
         pushToId: () => requiredEnv("LINE_PUSH_TO_ID"),
     },
-    google: {
-        clientId: () => requiredEnv("GOOGLE_CLIENT_ID"),
-        clientSecret: () => requiredEnv("GOOGLE_CLIENT_SECRET"),
-        redirectUri: () =>
-            optionalEnv("GOOGLE_REDIRECT_URI") ||
-            "http://localhost:3001/google/callback",
-        refreshToken: () => requiredEnv("GOOGLE_REFRESH_TOKEN"),
-        driveFolderId: () => requiredEnv("GOOGLE_DRIVE_FOLDER_ID"),
+    storage: {
+        endpoint: () => requiredEnv("S3_ENDPOINT"),
+        accessKeyId: () => requiredEnv("S3_ACCESS_KEY_ID"),
+        secretAccessKey: () => requiredEnv("S3_SECRET_ACCESS_KEY"),
+        bucketName: () => requiredEnv("S3_BUCKET_NAME"),
+        region: () => optionalEnv("S3_REGION") || "us-east-1",
+        publicUrl: () => requiredEnv("S3_PUBLIC_URL"),
     },
 };

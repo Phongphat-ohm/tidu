@@ -1,11 +1,11 @@
 import type * as line from "@line/bot-sdk";
 import { optionalEnv } from "../../config/env.js";
-import type { UploadedDriveFile } from "../google/googleDrive.service.js";
+import type { UploadedFile } from "../storage/s3.service.js";
 import type { LineUserProfile } from "./line.profiles.js";
 
 type BuildImageUploadedFlexInput = {
     event: line.webhook.MessageEvent;
-    uploadedFile: UploadedDriveFile;
+    uploadedFile: UploadedFile;
     userProfile: LineUserProfile;
 };
 
@@ -14,7 +14,7 @@ export function buildImageUploadedFlex({
     uploadedFile,
     userProfile,
 }: BuildImageUploadedFlexInput): line.messagingApi.FlexMessage {
-    const fileUrl = createDriveFileUrl(uploadedFile);
+    const fileUrl = uploadedFile.url;
     const uploadedAt = formatThaiDate(new Date(event.timestamp));
 
     return {
@@ -141,7 +141,7 @@ export function buildImageUploadedFlex({
                                 size: "10px",
                                 align: "center",
                                 color: "#64748B",
-                                text: uploadedFile.id,
+                                text: uploadedFile.key,
                             },
                         ],
                         position: "absolute",
@@ -255,7 +255,7 @@ export function buildLineErrorFlex(err: unknown): line.messagingApi.FlexMessage 
                             },
                             {
                                 type: "text",
-                                text: "กรุณาตรวจสอบการตั้งค่า Google Drive หรือสิทธิ์การเข้าถึงไฟล์ แล้วลองส่งรูปภาพใหม่อีกครั้ง",
+                                text: "กรุณาตรวจสอบการตั้งค่าที่เก็บไฟล์ (S3) หรือสิทธิ์การเข้าถึงไฟล์ แล้วลองส่งรูปภาพใหม่อีกครั้ง",
                                 wrap: true,
                                 size: "sm",
                                 color: "#334155",
@@ -570,7 +570,7 @@ export function buildImageCountFlex(imageCount: number): line.messagingApi.FlexM
                             },
                             {
                                 type: "text",
-                                text: "รูปภาพใน Google Drive",
+                                text: "รูปภาพทั้งหมด",
                                 size: "sm",
                                 align: "center",
                                 color: "#334155",
@@ -598,7 +598,7 @@ export function buildImageCountFlex(imageCount: number): line.messagingApi.FlexM
                         contents: [
                             {
                                 type: "text",
-                                text: "นับเฉพาะไฟล์ image/* ในโฟลเดอร์ Google Drive ที่ตั้งค่าไว้",
+                                text: "นับเฉพาะไฟล์ image/* ใน bucket ที่ตั้งค่าไว้",
                                 size: "xs",
                                 align: "center",
                                 color: "#64748B",
@@ -753,7 +753,7 @@ export function buildGroupWelcomeFlex(): line.messagingApi.FlexMessage {
                             },
                             {
                                 type: "text",
-                                text: "ส่งรูปภาพเข้ามาได้เลย เดี๋ยว TidU จะบันทึกลง Google Drive ให้",
+                                text: "ส่งรูปภาพเข้ามาได้เลย เดี๋ยว TidU จะบันทึกลงที่เก็บไฟล์ให้",
                                 size: "xs",
                                 color: "#64748B",
                                 wrap: true,
@@ -854,13 +854,6 @@ function commandButton(
             text: command,
         },
     };
-}
-
-function createDriveFileUrl(uploadedFile: UploadedDriveFile): string {
-    return (
-        uploadedFile.webViewLink ||
-        `https://drive.google.com/file/d/${uploadedFile.id}/view`
-    );
 }
 
 function formatThaiDate(date: Date): string {

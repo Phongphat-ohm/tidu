@@ -247,7 +247,7 @@
         <img src="/images/chickwebp/information.webp" alt="TidU app icon">
         <div>
           <h1>TidU Dashboard</h1>
-          <p class="subtitle">ภาพรวมระบบบันทึกรูปจาก LINE ไป Google Drive</p>
+          <p class="subtitle">ภาพรวมระบบบันทึกรูปจาก LINE ไปที่เก็บไฟล์ S3</p>
         </div>
       </div>
       <div class="status-pill" id="updatedAt">กำลังโหลดข้อมูล...</div>
@@ -257,9 +257,9 @@
       <section class="stats">
         <div class="panel hero-stat">
           <div>
-            <div class="metric-label">จำนวนรูปทั้งหมดใน Google Drive</div>
+            <div class="metric-label">จำนวนรูปทั้งหมด</div>
             <div class="metric" id="imageCount">-</div>
-            <div class="metric-unit">นับจากไฟล์ประเภท image/* ในโฟลเดอร์ที่ตั้งค่าไว้</div>
+            <div class="metric-unit">นับจากไฟล์ประเภท image/* ใน bucket ที่ตั้งค่าไว้</div>
           </div>
           <img src="/images/chickwebp/check.webp" alt="">
         </div>
@@ -272,8 +272,8 @@
 
         <div class="panel small-metric">
           <div class="metric-label">Storage</div>
-          <strong id="driveStatus">-</strong>
-          <div class="metric-unit">Google Drive OAuth</div>
+          <strong id="storageStatus">-</strong>
+          <div class="metric-unit">S3 / SeaweedFS</div>
         </div>
       </section>
 
@@ -297,7 +297,7 @@
     const imageCount = document.querySelector("#imageCount");
     const updatedAt = document.querySelector("#updatedAt");
     const lineStatus = document.querySelector("#lineStatus");
-    const driveStatus = document.querySelector("#driveStatus");
+    const storageStatus = document.querySelector("#storageStatus");
     const endpointRows = document.querySelector("#endpointRows");
     const configRows = document.querySelector("#configRows");
     const errorBox = document.querySelector("#errorBox");
@@ -330,18 +330,16 @@
           timeZone: data.timezone || "Asia/Bangkok",
         }).format(new Date(data.generatedAt));
         lineStatus.innerHTML = yesNo(data.configured.line);
-        driveStatus.innerHTML = yesNo(data.configured.google && data.configured.driveFolder);
+        storageStatus.innerHTML = yesNo(data.configured.storage);
 
         endpointRows.innerHTML = [
           row("LINE Webhook", data.endpoints.lineWebhook),
-          row("Google OAuth", data.endpoints.googleAuth),
           row("Photo reminder", data.endpoints.photoReminder),
         ].join("");
 
         configRows.innerHTML = [
           row("LINE token", yesNo(data.configured.line)),
-          row("Google refresh token", yesNo(data.configured.google)),
-          row("Drive folder", yesNo(data.configured.driveFolder)),
+          row("S3 bucket", yesNo(data.configured.storage)),
           row("SERVER_URL", yesNo(data.configured.serverUrl)),
         ].join("");
 

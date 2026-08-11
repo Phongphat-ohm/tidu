@@ -1,12 +1,6 @@
 import * as line from "@line/bot-sdk";
-import {
-    countDriveImages,
-    uploadImageToDrive,
-} from "../google/googleDrive.service.js";
-import {
-    addImagePlaceholder,
-    bufferToStream,
-} from "./imageWatermark.service.js";
+import { countS3Images, uploadImageToS3 } from "../storage/s3.service.js";
+import { addImagePlaceholder } from "./imageWatermark.service.js";
 import {
     buildCommandHelpFlex,
     buildGroupWelcomeFlex,
@@ -70,7 +64,7 @@ async function handleTextMessage(event: line.webhook.MessageEvent) {
     }
 
     if (message === COMMAND_COUNT_IMAGES) {
-        const imageCount = await countDriveImages();
+        const imageCount = await countS3Images();
 
         return lineClient.replyMessage({
             replyToken: event.replyToken,
@@ -129,13 +123,13 @@ async function handleImageMessage(event: line.webhook.MessageEvent) {
         senderName: userProfile.displayName,
         timestamp: event.timestamp,
     });
-    const uploadedFile = await uploadImageToDrive({
+    const uploadedFile = await uploadImageToS3({
         fileName: `line-image-${event.message.id}-${event.timestamp}.jpg`,
         mimeType: "image/jpeg",
-        stream: bufferToStream(watermarkedImage),
+        body: watermarkedImage,
     });
 
-    console.log("Uploaded image to Google Drive:", uploadedFile);
+    console.log("Uploaded image to S3:", uploadedFile);
 
     return lineClient.replyMessage({
         replyToken: event.replyToken,

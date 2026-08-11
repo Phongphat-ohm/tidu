@@ -12,10 +12,6 @@
       "destination": "/api/index"
     },
     {
-      "source": "/google/(.*)",
-      "destination": "/api/index"
-    },
-    {
       "source": "/dashboard/(.*)",
       "destination": "/api/index"
     },

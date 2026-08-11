@@ -1,6 +1,5 @@
 import express from "express";
-import { countDriveImages } from "./features/google/googleDrive.service.js";
-import { GoogleApiRouter } from "./features/google/google.routes.js";
+import { countS3Images } from "./features/storage/s3.service.js";
 import { LineApiRouter } from "./features/line/line.routes.js";
 
 export const app = express();
@@ -16,7 +15,7 @@ app.get("/dashboard/stats", async (_req, res) => {
     let imageCountError: string | null = null;
 
     try {
-        imageCount = await countDriveImages();
+        imageCount = await countS3Images();
     } catch (err) {
         imageCountError = err instanceof Error ? err.message : "Unknown error";
     }
@@ -29,19 +28,22 @@ app.get("/dashboard/stats", async (_req, res) => {
         timezone: "Asia/Bangkok",
         endpoints: {
             lineWebhook: "/line/webhook",
-            googleAuth: "/google/auth",
             photoReminder: "/line/push/photo-reminder",
         },
         configured: {
             line: Boolean(process.env.CHANNEL_ACCESS_TOKEN),
-            google: Boolean(process.env.GOOGLE_REFRESH_TOKEN),
-            driveFolder: Boolean(process.env.GOOGLE_DRIVE_FOLDER_ID),
+            storage: Boolean(
+                process.env.S3_ENDPOINT &&
+                    process.env.S3_ACCESS_KEY_ID &&
+                    process.env.S3_SECRET_ACCESS_KEY &&
+                    process.env.S3_BUCKET_NAME &&
+                    process.env.S3_PUBLIC_URL,
+            ),
             serverUrl: Boolean(process.env.SERVER_URL),
         },
     });
 });
 
 app.use("/line", LineApiRouter);
-app.use("/google", GoogleApiRouter);
 
 export default app;

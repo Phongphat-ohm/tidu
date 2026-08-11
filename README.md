@@ -14,7 +14,7 @@ bun run index.ts
 
 This project was created using `bun init` in bun v1.3.11. [Bun](https://bun.com) is a fast all-in-one JavaScript runtime.
 
-## LINE image upload to Google Drive
+## LINE image upload to S3 (SeaweedFS)
 
 Set these environment variables before running the bot:
 
@@ -22,20 +22,21 @@ Set these environment variables before running the bot:
 CHANNEL_SECRET=
 CHANNEL_ACCESS_TOKEN=
 LINE_PUSH_TO_ID=
-GOOGLE_CLIENT_ID=
-GOOGLE_CLIENT_SECRET=
-GOOGLE_REDIRECT_URI=http://localhost:3001/google/callback
-GOOGLE_REFRESH_TOKEN=
-GOOGLE_DRIVE_FOLDER_ID=
+S3_ENDPOINT=http://<seaweedfs-s3-host>:8333
+S3_ACCESS_KEY_ID=
+S3_SECRET_ACCESS_KEY=
+S3_BUCKET_NAME=
+S3_PUBLIC_URL=http://<seaweedfs-filer-host>:8888/buckets/<bucket-name>
+S3_REGION=us-east-1
 ```
 
-Create an OAuth client in Google Cloud Console, then open this route in your browser to connect your Google account:
+`S3_ENDPOINT` is the SeaweedFS S3 gateway address (default port `8333`). Files are uploaded into `S3_BUCKET_NAME` with the AWS SDK v3 (`forcePathStyle`).
+
+`S3_PUBLIC_URL` is the base URL used for the permanent download link shown in the LINE Flex Message. For SeaweedFS, bucket files are served by the filer (default port `8888`) under `/buckets/<bucket-name>/`, so the base URL should be:
 
 ```text
-http://localhost:3001/google/auth
+http://<filer-host>:8888/buckets/<bucket-name>
 ```
-
-After approving access, copy the returned `GOOGLE_REFRESH_TOKEN` into `.env` and restart the server. Files will upload using your Google account quota.
 
 Push the daily photo reminder Flex Message to `LINE_PUSH_TO_ID`:
 
@@ -54,25 +55,24 @@ src/
   config/
     env.ts
   features/
-    google/
-      google.routes.ts
-      googleDrive.service.ts
     line/
       line.client.ts
       line.handlers.ts
       line.routes.ts
+    storage/
+      s3.service.ts
 ```
 
 - `src/config/env.ts` centralizes environment variables.
 - `src/features/line` handles LINE webhook events and replies.
-- `src/features/google` handles Google OAuth and Drive uploads.
+- `src/features/storage` handles S3 uploads and image counting.
 
 ## Deploy to Vercel
 
 This project is configured for Vercel with:
 
 - `api/index.ts` as the serverless Express entry.
-- `vercel.json` rewrites for `/line/*`, `/google/*`, and `/`.
+- `vercel.json` rewrites for `/line/*` and `/`.
 - `public/` for static images used by LINE Flex Messages.
 
 Set these environment variables in Vercel Project Settings:
@@ -81,11 +81,12 @@ Set these environment variables in Vercel Project Settings:
 CHANNEL_SECRET=
 CHANNEL_ACCESS_TOKEN=
 LINE_PUSH_TO_ID=
-GOOGLE_CLIENT_ID=
-GOOGLE_CLIENT_SECRET=
-GOOGLE_REDIRECT_URI=https://your-vercel-domain.vercel.app/google/callback
-GOOGLE_REFRESH_TOKEN=
-GOOGLE_DRIVE_FOLDER_ID=
+S3_ENDPOINT=http://<seaweedfs-s3-host>:8333
+S3_ACCESS_KEY_ID=
+S3_SECRET_ACCESS_KEY=
+S3_BUCKET_NAME=
+S3_PUBLIC_URL=http://<seaweedfs-filer-host>:8888/buckets/<bucket-name>
+S3_REGION=us-east-1
 SERVER_URL=https://your-vercel-domain.vercel.app
 ```
 
@@ -93,10 +94,4 @@ After deploy, update LINE webhook URL to:
 
 ```text
 https://your-vercel-domain.vercel.app/line/webhook
-```
-
-Also add the production Google OAuth redirect URI in Google Cloud Console:
-
-```text
-https://your-vercel-domain.vercel.app/google/callback
 ```

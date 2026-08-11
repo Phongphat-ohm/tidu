@@ -99,10 +99,6 @@ async function renderWatermarkOverlayPng({
     return Buffer.from(renderer.render().asPng());
 }
 
-export function bufferToStream(buffer: Buffer): Readable {
-    return Readable.from(buffer);
-}
-
 async function streamToBuffer(stream: Readable): Promise<Buffer> {
     const chunks: Buffer[] = [];
 
