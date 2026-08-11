@@ -1,0 +1,14 @@
+{
+  "identities": [
+    {
+      "name": "tidu-app",
+      "credentials": [
+        {
+          "accessKey": "tidu",
+          "secretKey": "tidu-secret-change-me"
+        }
+      ],
+      "actions": ["Admin", "Read", "Write"]
+    }
+  ]
+}

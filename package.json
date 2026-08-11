@@ -7,7 +7,11 @@
     "build": "tsc --noEmit",
     "host": "ngrok http --url=elf-quiet-early.ngrok-free.app 3001",
     "dev": "bun run --watch index.ts",
-    "start": "bun run index.ts"
+    "start": "bun run index.ts",
+    "s3:up": "docker compose -f docker-compose.seaweedfs.yml up -d",
+    "s3:down": "docker compose -f docker-compose.seaweedfs.yml down",
+    "s3:logs": "docker compose -f docker-compose.seaweedfs.yml logs -f seaweed-s3 seaweed-filer seaweed-volume",
+    "s3:probe": "bun run scripts/seaweedfs-probe.ts"
   },
   "devDependencies": {
     "@types/bun": "latest",

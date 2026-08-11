@@ -1,0 +1,48 @@
+services:
+  seaweed-master:
+    image: chrislusf/seaweedfs:3.96
+    command: master -ip=seaweed-master -mdir=/data -defaultReplication=000
+    ports:
+      - "9333:9333"
+    volumes:
+      - seaweed-master-data:/data
+    restart: unless-stopped
+
+  seaweed-volume:
+    image: chrislusf/seaweedfs:3.96
+    command: volume -mserver=seaweed-master:9333 -ip=seaweed-volume -dir=/data -max=0
+    depends_on:
+      - seaweed-master
+    ports:
+      - "8080:8080"
+    volumes:
+      - seaweed-volume-data:/data
+    restart: unless-stopped
+
+  seaweed-filer:
+    image: chrislusf/seaweedfs:3.96
+    command: filer -master=seaweed-master:9333 -ip=seaweed-filer
+    depends_on:
+      - seaweed-master
+      - seaweed-volume
+    ports:
+      - "8888:8888"
+    volumes:
+      - seaweed-filer-data:/data
+    restart: unless-stopped
+
+  seaweed-s3:
+    image: chrislusf/seaweedfs:3.96
+    command: s3 -filer=seaweed-filer:8888 -ip.bind=0.0.0.0 -config=/etc/seaweedfs/s3.json
+    depends_on:
+      - seaweed-filer
+    ports:
+      - "8333:8333"
+    volumes:
+      - ./infra/seaweedfs/s3.json:/etc/seaweedfs/s3.json:ro
+    restart: unless-stopped
+
+volumes:
+  seaweed-master-data:
+  seaweed-volume-data:
+  seaweed-filer-data:

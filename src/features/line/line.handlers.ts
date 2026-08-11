@@ -28,11 +28,11 @@ export async function handleLineEvent(event: line.webhook.Event) {
 
     try {
         if (event.message.type === "text") {
-            return handleTextMessage(event);
+            return await handleTextMessage(event);
         }
 
         if (event.message.type === "image") {
-            return handleImageMessage(event);
+            return await handleImageMessage(event);
         }
 
         return Promise.resolve(null);
